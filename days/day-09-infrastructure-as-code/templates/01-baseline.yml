@@ -1,6 +1,7 @@
 AWSTemplateFormatVersion: '2010-09-09'
 Description: Shop storage baseline, following Day 9 of the book
 Resources:
+  # Create the single stack-owned S3 bucket with versioning enabled.
   ShopBucket:
     Type: AWS::S3::Bucket
     Properties:

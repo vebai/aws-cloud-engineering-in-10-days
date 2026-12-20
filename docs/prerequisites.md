@@ -6,16 +6,23 @@
 
 First check what is installed:
 ```bash
+# Show which executables your shell resolves.
 command -v curl git python3 aws || true
+# Report the installed HTTP client version.
 curl --version
+# Report the installed Git version.
 git --version
+# Report the active Python interpreter version.
 python3 --version
+# Confirm AWS CLI v2 is available.
 aws --version
 ```
 
 On a Mac with Homebrew installed:
 ```bash
+# Refresh Homebrew package metadata.
 brew update
+# Install the CLI and supporting local tools.
 brew install curl git python awscli unzip
 ```
 
@@ -23,10 +30,15 @@ macOS includes `/usr/bin/curl`, which is usually sufficient; Homebrew may instal
 
 Verify binaries actually used:
 ```bash
+# Show which executables your shell resolves.
 command -v curl git python3 aws
+# Report the installed HTTP client version.
 curl --version
+# Report the installed Git version.
 git --version
+# Report the active Python interpreter version.
 python3 --version
+# Confirm AWS CLI v2 is available.
 aws --version
 ```
 
@@ -35,32 +47,44 @@ If a previous virtual environment is broken (`(.venv)` and a missing Python exec
 ## 2. Ubuntu / Debian
 
 ```bash
+# Refresh APT package metadata.
 sudo apt-get update
+# Install local tools and certificates.
 sudo apt-get install -y ca-certificates curl unzip git python3
+# Report the installed HTTP client version.
 curl --version
+# Report the installed Git version.
 git --version
+# Report the active Python interpreter version.
 python3 --version
 ```
 
 Install **AWS CLI v2** using AWS's official package (choose the correct CPU architecture):
 ```bash
+# Identify the CPU architecture before downloading the AWS CLI installer.
 uname -m
 ```
 
 For `x86_64`:
 ```bash
+# Download the official AWS CLI v2 installer for x86_64.
 curl -fL 'https://awscli.amazonaws.com/awscli-exe-linux-x86_64.zip' -o /tmp/awscliv2.zip
 ```
 For `aarch64` / `arm64`:
 ```bash
+# Download the official AWS CLI v2 installer for ARM64.
 curl -fL 'https://awscli.amazonaws.com/awscli-exe-linux-aarch64.zip' -o /tmp/awscliv2.zip
 ```
 
 Then, for **either** architecture:
 ```bash
+# Move to the temporary installer directory.
 cd /tmp
+# Extract the downloaded installer archive.
 unzip -q -o awscliv2.zip -d awscli-install
+# Install or update the AWS CLI from the extracted package.
 sudo ./awscli-install/aws/install --update
+# Confirm AWS CLI v2 is available.
 aws --version
 ```
 
@@ -69,6 +93,7 @@ If you have an AWS CLI installed through another package manager, do not mix upg
 ## 3. Fedora / RHEL-family Linux
 
 ```bash
+# Install certificates and local command-line tools.
 sudo dnf install -y ca-certificates curl unzip git python3
 ```
 
@@ -78,8 +103,10 @@ Install AWS CLI v2 using the same AWS Linux ZIP procedure above, choosing the ar
 
 The repository validates YAML syntax with Ruby where present, but that does **not** prove CloudFormation semantics. Optional `cfn-lint` can be installed in a separate Python environment with `pipx` (https://github.com/aws-cloudformation/cfn-lint):
 ```bash
+# Confirm the optional CloudFormation linter is installed.
 cfn-lint --version
-cfn-lint days/day-09-infrastructure-as-code/*.yaml
+# Lint the specified CloudFormation templates without deploying them.
+cfn-lint days/day-09-infrastructure-as-code/*.yaml days/day-09-infrastructure-as-code/templates/*.yml
 ```
 
 If `cfn-lint` is absent, follow the project's supported installation instructions; do not assume it is installed globally. You can also use AWS CLI `cloudformation validate-template` after authentication (a non-deploying API call).
@@ -88,8 +115,11 @@ If `cfn-lint` is absent, follow the project's supported installation instruction
 
 Return to your repository root:
 ```bash
+# Check that your shell is in the cloned repository root.
 pwd
+# Run offline source checks without calling AWS.
 ./validation/validate-repo.sh
+# Run the standard-library tests for the reader assets.
 python3 -m unittest discover -s tests -v
 ```
 

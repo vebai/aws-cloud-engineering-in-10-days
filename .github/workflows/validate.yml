@@ -1,0 +1,26 @@
+name: Validate repository (no AWS deployment)
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  offline-validation:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v4
+      - name: Set up Ruby for CloudFormation YAML syntax checks
+        uses: ruby/setup-ruby@v1
+        with:
+          ruby-version: '3.3'
+      - name: Validate files and local documentation links
+        run: bash validation/validate-repo.sh
+      - name: Test reader assets and Bash examples
+        run: python3 -m unittest discover -s tests -v

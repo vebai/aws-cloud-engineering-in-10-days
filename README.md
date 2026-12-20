@@ -12,7 +12,7 @@ This is the companion repository for *AWS Cloud Engineering in 10 Days: Build, S
 
 **Kindle eBook:** [Amazon UK](https://www.amazon.co.uk/dp/B0HR7DPTP8) · [Amazon US](https://www.amazon.com/dp/B0HR7DPTP8) · [Amazon India](https://www.amazon.in/dp/B0HR7DPTP8)
 
-**Quick navigation:** [Getting started](#start-here--first-use) · [Day-by-day guides](#day-by-day-contents--clickable-guides) · [Reader files](#other-reader-files) · [Safety and cleanup](#safety-cost-and-cleanup)
+**Quick navigation:** [Getting started](#start-here--first-use) · [Day-by-day guides](#day-by-day-contents--clickable-guides) · [Where commands run](#where-commands-run) · [Repository layout](#how-the-repository-is-organised) · [Reader files](#other-reader-files) · [Safety and cleanup](#safety-cost-and-cleanup)
 
 The learning path develops one AWS Shop application from account identity and networking to EC2, load balancing, monitoring, infrastructure as code and operational recovery.
 
@@ -46,27 +46,66 @@ The documented Region is **AWS London (`eu-west-2`)**. Using another Region requ
 1. Read [prerequisites and installation](docs/prerequisites.md) to install `curl`, Git, Python 3, AWS CLI v2 and optional template linting tools.
 2. Download using **Code → Download ZIP** on GitHub or clone:
    ```bash
+   # Download your own working copy of the companion repository.
    git clone https://github.com/vebai/aws-cloud-engineering-in-10-days.git
+   # Move into the repository root.
    cd aws-cloud-engineering-in-10-days
    ```
    If you downloaded the ZIP, extract it and `cd` into the extracted folder instead.
 3. Read [execution context, sign-in and setup](docs/setup.md). Confirm the AWS account before making changes.
 4. On your Mac, Linux machine or CloudShell, set the chosen Region (examples use London):
    ```bash
+   # Select the Region for the AWS lab operations.
    export AWS_REGION=eu-west-2
+   # Confirm AWS CLI v2 is available.
    aws --version
+   # Show the actual AWS account and caller; stop if they are not your lab identity.
    aws sts get-caller-identity
+   # Inspect the active credential and Region sources (masked values).
    aws configure list
    ```
 5. From the **repository root**, run the non-deploying checks:
    ```bash
+   # Run offline source checks without calling AWS.
    ./validation/validate-repo.sh
+   # Run the standard-library tests for the reader assets.
    python3 -m unittest discover -s tests -v
+   # Check the active caller and requested Region using read-only AWS APIs.
    ./validation/validate-aws.sh
    ```
    The first two work without AWS credentials; the last makes read-only calls to your selected AWS account.
 6. Open the README for your current day. Before creating anything, open [the cleanup plan](docs/cleanup.md) and start your own private resource ledger.
-7. At the end of a lab, follow the [cleanup guide](docs/cleanup.md) and **verify** deletion; stopping an instance is not the same as removing charges.
+7. At the end of a lab, decide which resources the next day needs. Keep only those you intend to reuse; remove disposable resources and **verify** deletion using the [cleanup guide](docs/cleanup.md). Stopping an instance is not the same as removing charges.
+
+## Where commands run
+
+| Execution location | What to run here |
+|---|---|
+| **Local macOS/Linux terminal** | Git, AWS CLI, repository scripts, Python tests and HTTP requests to the public ALB. Start from the repository root unless stated otherwise. |
+| **AWS CloudShell** | AWS CLI control-plane checks and repository scripts after cloning the repository into CloudShell. Its network origin can differ from your laptop; do not assume it can reach a restricted ALB. |
+| **EC2 Session Manager shell** | Linux service commands, local HTTP checks on port 80, Nginx and bootstrap logs, CloudWatch Agent installation. Exit the remote session before returning to local commands. |
+| **AWS Management Console** | Guided resource creation, inspection, CloudFormation changes and deletion in the selected account and Region. |
+| **GitHub Actions runner** | Offline checks only. No AWS credentials or deployment are required. |
+
+Run each command individually, read its purpose, and compare its result against the guide's expected evidence. Replace illustrative IDs with your own verified lab resource IDs. Stop if a command fails unexpectedly or the AWS account, Region or resource ownership differs.
+
+## How the repository is organised
+
+| Location | What you will find |
+|---|---|
+| [`days/`](days/) | Ten day-specific guides and the scripts or templates for their exercises. |
+| [`assets/shop/`](assets/shop/) | Shop catalogue, health file and optional Nginx configuration. |
+| [`validation/`](validation/) | Offline validation, read-only AWS account checks and regional inventory. |
+| [`docs/`](docs/) | Installation, execution context, troubleshooting, evidence and cleanup. |
+| [`tests/`](tests/) | Standard-library Python tests for reader assets and examples. |
+| [`.github/workflows/`](.github/workflows/) | Automated offline validation on pushes and pull requests. |
+
+## Two ways to work
+
+- **Follow the book in sequence.** Reuse only the Shop resources the next day's exercise needs, and keep their IDs in your private ledger. Day 3 needs an existing subnet, security group and EC2 instance profile; Day 5's helper creates only a VPC. Day 7 assumes the ALB and Auto Scaling group have been created through the book's Console exercise.
+- **Use individual examples independently.** Day 4 can use a separate disposable bucket, and Day 9's three S3 templates teach the stack lifecycle independently of the manually built environment. The optional Day 9 network template creates a separate VPC; it does not replace an existing network automatically.
+
+The repository is not an end-to-end provisioning tool. Follow each day's prerequisites and use the same account and intended Region throughout.
 
 ## Day-by-day contents — clickable guides
 
@@ -93,7 +132,8 @@ The documented Region is **AWS London (`eu-west-2`)**. Using another Region requ
 | [Troubleshooting](docs/troubleshooting.md) | Diagnostic workflow and common errors |
 | [Full cleanup](docs/cleanup.md) | Dependency-aware, explicit cleanup and post-cleanup checks |
 | [Shop application](assets/shop/) | Minimal HTML and Nginx example |
-| [Validation scripts](validation/) | Offline checks, read-only AWS preflight and inventory |
+| [Script reference](validation/README.md) | Command purpose, execution location, inputs and expected results |
+| [Evidence ledger](docs/evidence.md) | A private record of resources, results and verified cleanup |
 | [Validation scope](VALIDATION.md) | What automated checks establish and what they do not |
 
 ## Safety, cost and cleanup
@@ -108,6 +148,8 @@ AWS resources can incur charges, including running EC2 instances, load balancers
 **Engineering habit:** ORIENT → INSPECT → ACT → VERIFY → DIAGNOSE → RECOVER → CLEAN UP.
 
 Licensed under the [MIT Licence](LICENSE).
+
+**Automated checks:** The [GitHub Actions workflow](.github/workflows/validate.yml) checks files and tests without connecting to AWS. To verify your live environment, follow each day's evidence checks.
 
 **Day 9 template progression:** [S3 baseline](days/day-09-infrastructure-as-code/templates/01-baseline.yml) · [parameterised S3](days/day-09-infrastructure-as-code/templates/02-parameterised.yml) · [versioning change-set proposal](days/day-09-infrastructure-as-code/templates/03-suspend-versioning.yml).
 

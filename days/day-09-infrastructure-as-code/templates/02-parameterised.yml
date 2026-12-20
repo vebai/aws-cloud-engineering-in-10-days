@@ -1,6 +1,7 @@
 AWSTemplateFormatVersion: '2010-09-09'
 Description: Shop storage with environment parameter and bucket output
 Parameters:
+  # Accept one of the permitted environment labels as a parameter.
   EnvironmentName:
     Type: String
     Default: dev
@@ -9,6 +10,7 @@ Parameters:
       - staging
       - prod
 Resources:
+  # Keep the same logical resource and add the selected environment tag.
   ShopBucket:
     Type: AWS::S3::Bucket
     Properties:
@@ -18,6 +20,7 @@ Resources:
         - Key: Environment
           Value: !Ref EnvironmentName
 Outputs:
+  # Expose the actual generated bucket name to the reader.
   BucketName:
     Description: Name of the shop bucket
     Value: !Ref ShopBucket

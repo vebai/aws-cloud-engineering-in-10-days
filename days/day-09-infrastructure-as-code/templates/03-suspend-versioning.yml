@@ -1,6 +1,7 @@
 AWSTemplateFormatVersion: '2010-09-09'
 Description: Review versioning suspension as a CloudFormation change set
 Parameters:
+  # Retain the existing environment parameter during the proposed update.
   EnvironmentName:
     Type: String
     Default: dev
@@ -9,6 +10,7 @@ Parameters:
       - staging
       - prod
 Resources:
+  # Propose suspension of versioning on the existing logical bucket; previous versions remain.
   ShopBucket:
     Type: AWS::S3::Bucket
     Properties:
@@ -18,6 +20,7 @@ Resources:
         - Key: Environment
           Value: !Ref EnvironmentName
 Outputs:
+  # Retain the bucket-name output for verification.
   BucketName:
     Description: Name of the shop bucket
     Value: !Ref ShopBucket

@@ -1,11 +1,14 @@
 AWSTemplateFormatVersion: '2010-09-09'
 Description: Instance ingress from a designated ALB security group only
 Parameters:
+  # Require an existing compatible VPC ID.
   VpcId:
     Type: 'AWS::EC2::VPC::Id'
+  # Require the actual ALB security group in the intended network.
   AlbSecurityGroupId:
     Type: 'AWS::EC2::SecurityGroup::Id'
 Resources:
+  # Allow application HTTP only from the specified ALB security group.
   ShopInstanceSecurityGroup:
     Type: AWS::EC2::SecurityGroup
     Properties:
@@ -17,5 +20,6 @@ Resources:
           ToPort: 80
           SourceSecurityGroupId: !Ref AlbSecurityGroupId
       Tags: [{Key: Name, Value: shop-instance-sg}]
+# Expose the new application security group ID.
 Outputs:
   ShopInstanceSecurityGroupId: {Value: !Ref ShopInstanceSecurityGroup}

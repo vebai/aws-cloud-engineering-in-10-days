@@ -11,6 +11,7 @@ Parameters:
     Type: String
     Default: 10.20.2.0/24
 Resources:
+  # Create the independent VPC with DNS support.
   Vpc:
     Type: AWS::EC2::VPC
     Properties:
@@ -18,11 +19,14 @@ Resources:
       EnableDnsHostnames: true
       EnableDnsSupport: true
       Tags: [{Key: Name, Value: shop-lab-vpc}, {Key: Project, Value: aws-cloud-engineering-in-10-days}]
+  # Create an internet gateway for public routing.
   InternetGateway:
     Type: AWS::EC2::InternetGateway
+  # Attach the gateway to this VPC.
   GatewayAttachment:
     Type: AWS::EC2::VPCGatewayAttachment
     Properties: {VpcId: !Ref Vpc, InternetGatewayId: !Ref InternetGateway}
+  # Create the first public-route subnet in an Availability Zone.
   PublicSubnetA:
     Type: AWS::EC2::Subnet
     Properties:
@@ -31,6 +35,7 @@ Resources:
       AvailabilityZone: !Select [0, !GetAZs '']
       MapPublicIpOnLaunch: false
       Tags: [{Key: Name, Value: shop-public-a}]
+  # Create the second subnet in a different Availability Zone.
   PublicSubnetB:
     Type: AWS::EC2::Subnet
     Properties:
@@ -39,19 +44,24 @@ Resources:
       AvailabilityZone: !Select [1, !GetAZs '']
       MapPublicIpOnLaunch: false
       Tags: [{Key: Name, Value: shop-public-b}]
+  # Create the shared public route table.
   PublicRouteTable:
     Type: AWS::EC2::RouteTable
     Properties: {VpcId: !Ref Vpc}
+  # Add an internet route only after the gateway attachment exists.
   PublicDefaultRoute:
     Type: AWS::EC2::Route
     DependsOn: GatewayAttachment
     Properties: {RouteTableId: !Ref PublicRouteTable, DestinationCidrBlock: 0.0.0.0/0, GatewayId: !Ref InternetGateway}
+  # Associate the first subnet with the public route table.
   PublicSubnetARouteAssoc:
     Type: AWS::EC2::SubnetRouteTableAssociation
     Properties: {SubnetId: !Ref PublicSubnetA, RouteTableId: !Ref PublicRouteTable}
+  # Associate the second subnet with the public route table.
   PublicSubnetBRouteAssoc:
     Type: AWS::EC2::SubnetRouteTableAssociation
     Properties: {SubnetId: !Ref PublicSubnetB, RouteTableId: !Ref PublicRouteTable}
+# Expose actual network IDs for inspection or subsequent separate examples.
 Outputs:
   VpcId: {Value: !Ref Vpc}
   PublicSubnetAId: {Value: !Ref PublicSubnetA}
